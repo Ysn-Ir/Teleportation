@@ -1,10 +1,10 @@
 import cv2 
 from camera.camera_manager import CameraManager 
-from vision.hand_tracker import HandTracker
+from vision.hand_tracker import HandTrack
 
 def main():
     camera=CameraManager()
-    tracker=HandTracker()
+    tracker=HandTrack()
     try:
         camera.start()
 
@@ -25,7 +25,7 @@ def main():
 
     finally:
         camera.release()
-        tracker.
+        tracker.close()
         cv2.destroyAllWindows()
 
 

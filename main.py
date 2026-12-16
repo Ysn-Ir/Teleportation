@@ -1,11 +1,14 @@
 import cv2 
+import numpy as np
 from camera.camera_manager import CameraManager 
 from vision.hand_tracker import HandTrack
 from gestures.gesture_recognizer import GestureRecognizer
+from vision.person_segmenter import PersonSegmenter
 def main():
     camera=CameraManager()
     tracker=HandTrack()
     recognizer=GestureRecognizer()
+    segmenter=PersonSegmenter()
 
     try:
         camera.start()
@@ -21,6 +24,15 @@ def main():
             frame=tracker.draw(frame,results)
 
             gestures=recognizer.recognize(results)
+
+            mask = segmenter.segment(frame)
+
+            if mask is not None:
+
+                binary_mask = (mask > 0.5).astype(np.uint8) * 255
+
+                cv2.imshow("Original", frame)
+                cv2.imshow("Person Mask", binary_mask)
             
             for i, gesture in enumerate(gestures):
 
@@ -42,6 +54,7 @@ def main():
     finally:
         camera.release()
         tracker.close()
+        segmenter.close()
         cv2.destroyAllWindows()
 
 

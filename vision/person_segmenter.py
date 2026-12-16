@@ -2,14 +2,14 @@ import cv2
 import mediapipe as mp 
 
 from mediapipe.tasks import python
-from mediapipe.tasks.pytohn import vision
+from mediapipe.tasks.python import vision
 
 class PersonSegmenter:
 
-    def __init__(self,model_path="models/self_segmenter.tfile"):
+    def __init__(self,model_path="models/selfie_segmenter.tflite"):
         base_options=python.BaseOptions(model_asset_path=model_path)
 
-        options=vision.ImageSegmenter.create_from_options(base_options=base_options,
+        options=vision.ImageSegmenterOptions(base_options=base_options,
                                                           running_mode=vision.RunningMode.VIDEO,
                                                         output_confidence_masks=True)
 

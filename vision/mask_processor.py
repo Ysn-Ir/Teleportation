@@ -1,71 +1,37 @@
-import cv2
 import numpy as np
+import cv2
 
 
 class MaskProcessor:
 
-    def __init__(self, alpha=0.65, threshold=0.5):
+    def __init__(self, smoothing=0.65):
 
-        self.alpha = alpha
-        self.threshold = threshold
+        self.smoothing = smoothing
+        self.previous_alpha = None
+        self._clipped = None
 
-        self.previous_mask = None
+    def process(self, alpha):
 
-        self.kernel = np.ones((3, 3), np.uint8)
+        if self._clipped is None or self._clipped.shape != alpha.shape:
+            self._clipped = np.empty_like(alpha, dtype=np.float32)
 
-    def process(self, mask):
+        np.clip(alpha, 0.0, 1.0, out=self._clipped)
 
-        if mask is None:
-            return None
+        if self.previous_alpha is None or self.previous_alpha.shape != alpha.shape:
+            self.previous_alpha = self._clipped.copy()
+            return self.previous_alpha
 
-        # Ensure float32 representation
-        mask = mask.astype(np.float32)
-
-        # Spatial smoothing
-        mask = cv2.GaussianBlur(
-            mask,
-            (7, 7),
-            0
+        cv2.addWeighted(
+            self._clipped,
+            self.smoothing,
+            self.previous_alpha,
+            1.0 - self.smoothing,
+            0.0,
+            dst=self.previous_alpha
         )
 
-        # Temporal smoothing
-        if self.previous_mask is None:
-
-            smoothed = mask
-
-        else:
-
-            smoothed = cv2.addWeighted(
-                mask,
-                self.alpha,
-                self.previous_mask,
-                1 - self.alpha,
-                0
-            )
-
-        self.previous_mask = smoothed.copy()
-
-        # Convert confidence mask to binary mask
-        binary = (
-            smoothed > self.threshold
-        ).astype(np.uint8) * 255
-
-        # Remove small foreground noise
-        binary = cv2.morphologyEx(
-            binary,
-            cv2.MORPH_OPEN,
-            self.kernel
-        )
-
-        # Fill small holes
-        binary = cv2.morphologyEx(
-            binary,
-            cv2.MORPH_CLOSE,
-            self.kernel
-        )
-
-        return binary
+        return self.previous_alpha
 
     def reset(self):
-
-        self.previous_mask = None
+        self.previous_alpha = None
+        self._clipped = None

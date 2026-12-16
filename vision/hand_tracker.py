@@ -9,10 +9,10 @@ from mediapipe.tasks.python import vision
 class HandTrack:
 
     def __init__(self,model_path='models/hand_landmarker.task'):
-        base_options=python.BaseOptions(model_assest_path=model_path)
+        base_options=python.BaseOptions(model_asset_path=model_path)
 
-        options=vision.HandLandMarkerOptions(best_options=base_options,
-                                             running_mode=vision.RunningMode.Video,
+        options=vision.HandLandmarkerOptions(base_options=base_options,
+                                             running_mode=vision.RunningMode.VIDEO,
                                              num_hands=2,
                                              min_hand_detection_confidence=0.5,
                                              min_hand_presence_confidence=0.5,
